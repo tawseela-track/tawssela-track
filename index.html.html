@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تتبع شحنة توصيلة</title>
+    <style>
+        :root { --primary: #103b6b; --accent: #f39c12; --green: #27ae60; --gray: #f4f4f4; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; margin: 0; padding: 20px; direction: rtl; }
+        .card { background: white; max-width: 450px; margin: auto; padding: 25px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border-top: 8px solid var(--primary); text-align: center; }
+        .logo { width: 90px; height: 90px; border-radius: 50%; border: 3px solid var(--primary); margin-bottom: 10px; }
+        h2 { color: var(--primary); margin: 10px 0; }
+        .slogan { color: var(--accent); font-weight: bold; margin-bottom: 20px; font-size: 14px; }
+        
+        input { width: 90%; padding: 15px; margin-bottom: 10px; border: 2px solid #ddd; border-radius: 12px; font-size: 16px; text-align: center; outline: none; transition: 0.3s; }
+        input:focus { border-color: var(--primary); }
+        button { background: var(--primary); color: white; border: none; padding: 15px; width: 98%; border-radius: 12px; cursor: pointer; font-size: 18px; font-weight: bold; transition: 0.3s; }
+        button:hover { background: #0a2a4d; }
+
+        #res { display: none; margin-top: 30px; text-align: right; animation: fadeIn 0.5s ease-in; }
+        .info-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #eee; font-size: 15px; }
+        .label { font-weight: bold; color: var(--primary); }
+        .val { color: #333; }
+        .status-badge { background: var(--green); color: white; padding: 4px 12px; border-radius: 8px; font-weight: bold; }
+        .price-badge { color: #e74c3c; font-weight: bold; font-size: 18px; }
+        
+        .pkg-img { width: 100%; border-radius: 15px; margin-top: 20px; border: 1px solid #ddd; display: none; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <img src="https://i.ibb.co/Y7pPBN3v/544567542-122095960251015786-5275861286487702457-n-1.jpg" class="logo">
+    <h2>توصيلة</h2>
+    <div class="slogan">ثقة • أمان • سرعة</div>
+
+    <input type="text" id="trackInput" placeholder="أدخل كود الشحنة (S00010)">
+    <button onclick="track()">تتبع شحنتك الآن</button>
+
+    <div id="res">
+        <div class="info-row"><span class="label">اسم العميل:</span> <span id="rName" class="val"></span></div>
+        <div class="info-row"><span class="label">حالة الشحنة:</span> <span id="rCase" class="status-badge"></span></div>
+        <div class="info-row"><span class="label">من مدينة:</span> <span id="rFrom" class="val"></span></div>
+        <div class="info-row"><span class="label">إلى مدينة:</span> <span id="rTo" class="val"></span></div>
+        <div class="info-row"><span class="label">المبلغ المطلوب:</span> <span id="rTotal" class="price-badge"></span></div>
+        
+        <div id="imgContainer">
+            <p class="label" style="margin-top:15px;">صورة الطلب:</p>
+            <img id="rImg" class="pkg-img">
+        </div>
+    </div>
+</div>
+
+<script>
+    function track() {
+        const code = document.getElementById('trackInput').value.trim();
+        const url = "https://script.google.com/macros/s/AKfycbwLkZxi2GWthi1BsYOMzX0O-puWtjRBqCc7kZJm-Jzkr7NqBuWjAPy2RTaEThvHi4hN/exec";
+
+        if(!code) return alert("من فضلك أدخل كود الشحنة أولاً");
+
+        // إظهار رسالة انتظار بسيطة
+        document.querySelector('button').innerText = "جاري البحث...";
+        document.querySelector('button').disabled = true;
+
+        fetch(url + "?code=" + code)
+        .then(response => response.json())
+        .then(data => {
+            if(data.status === "success") {
+                document.getElementById('rName').innerText = data.name;
+                document.getElementById('rCase').innerText = data.case;
+                document.getElementById('rFrom').innerText = data.from;
+                document.getElementById('rTo').innerText = data.to;
+                document.getElementById('rTotal').innerText = data.total + " ج.م";
+
+                const img = document.getElementById('rImg');
+                if(data.img && data.img.includes("http")) {
+                    img.src = data.img;
+                    img.style.display = "block";
+                } else {
+                    img.style.display = "none";
+                }
+
+                document.getElementById('res').style.display = 'block';
+            } else {
+                alert("عذراً، هذا الكود غير موجود في سجلاتنا");
+                document.getElementById('res').style.display = 'none';
+            }
+        })
+        .catch(error => {
+            alert("حدث خطأ في الاتصال، تأكد من جودة الإنترنت");
+            console.error(error);
+        })
+        .finally(() => {
+            document.querySelector('button').innerText = "تتبع شحنتك الآن";
+            document.querySelector('button').disabled = false;
+        });
+    }
+</script>
+
+</body>
+</html>
